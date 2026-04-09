@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block topnav_title %}<span>Admin</span> Dashboard{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header" style="margin-bottom:0"><h1>Admin Dashboard</h1><p>Full overview of campus maintenance operations</p></div>
+  <div class="d-flex gap-8">
+    <a href="{% url 'complaint_list' %}" class="btn btn-outline btn-sm"><i class="fas fa-list"></i> All Complaints</a>
+    <a href="{% url 'export_csv' %}" class="btn btn-ghost btn-sm"><i class="fas fa-download"></i> Export CSV</a>
+  </div>
+</div>
+{% if pending_staff > 0 %}
+<div class="alert alert-warning">
+  <i class="fas fa-user-clock"></i>
+  <strong>{{ pending_staff }} staff account{{ pending_staff|pluralize }} pending approval.</strong>
+  <a href="{% url 'admin_users' %}?status=inactive" style="color:#92400e;font-weight:700;margin-left:8px">Review now &rarr;</a>
+</div>
+{% endif %}
+<div class="stats-grid">
+  <div class="stat-card stat-primary"><div class="stat-icon primary"><i class="fas fa-clipboard-list"></i></div><div class="stat-value">{{ total }}</div><div class="stat-label">Total Complaints</div></div>
+  <div class="stat-card stat-warning"><div class="stat-icon warning"><i class="fas fa-clock"></i></div><div class="stat-value">{{ pending }}</div><div class="stat-label">Pending</div></div>
+  <div class="stat-card"><div class="stat-icon info"><i class="fas fa-spinner"></i></div><div class="stat-value">{{ in_progress }}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat-card stat-success"><div class="stat-icon success"><i class="fas fa-check-circle"></i></div><div class="stat-value">{{ completed }}</div><div class="stat-label">Completed</div></div>
+  <div class="stat-card stat-danger"><div class="stat-icon danger"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-value">{{ delayed }}</div><div class="stat-label">Delayed</div></div>
+  <div class="stat-card stat-danger"><div class="stat-icon danger"><i class="fas fa-fire"></i></div><div class="stat-value">{{ high_priority }}</div><div class="stat-label">High Priority Open</div></div>
+</div>
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><div><div class="card-title">Complaints &mdash; Last 7 Days</div><div class="card-subtitle">Daily complaint volume</div></div></div>
+    <div class="chart-wrapper"><canvas id="dailyChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Priority Distribution</div></div>
+    <div class="chart-wrapper" style="height:220px"><canvas id="priorityChart"></canvas></div>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start">
+  <div class="card" style="padding:0">
+    <div class="card-header" style="padding:20px 24px 0"><div class="card-title">Recent Complaints</div><a href="{% url 'complaint_list' %}" class="btn btn-ghost btn-sm">View All</a></div>
+    <div class="table-container" style="margin-top:12px">
+      <table>
+        <thead><tr><th>ID</th><th>Type</th><th>Location</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for c in recent_complaints %}
+          <tr>
+            <td class="td-complaint-id">{{ c.complaint_id }}</td>
+            <td>{{ c.get_complaint_type_display }}</td>
+            <td style="font-size:12px">{{ c.building }}, Fl {{ c.floor }}</td>
+            <td><span class="badge badge-{{ c.priority }}">{{ c.priority|upper }}</span></td>
+            <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+            <td><a href="{% url 'complaint_detail' c.pk %}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px">No complaints yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Staff Performance</div><a href="{% url 'admin_analytics' %}" class="btn btn-ghost btn-sm">Full Report</a></div>
+    {% for s in staff_stats %}
+    <div style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="user-avatar" style="width:30px;height:30px;font-size:12px;background:var(--primary)">{{ s.staff.name|first|upper }}</div>
+          <div><div style="font-size:13px;font-weight:600">{{ s.staff.name|truncatechars:18 }}</div><div style="font-size:11px;color:var(--text-light)">{{ s.completed }}/{{ s.total }} tasks</div></div>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:{% if s.completion_rate >= 80 %}var(--success){% elif s.completion_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}">{{ s.completion_rate }}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:{{ s.completion_rate }}%;background:{% if s.completion_rate >= 80 %}var(--success){% elif s.completion_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}"></div></div>
+    </div>
+    {% empty %}<div class="empty-state" style="padding:32px 16px"><i class="fas fa-users" style="font-size:28px"></i><p>No active staff yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const daily = {{ daily_data|safe }};
+const priority = {{ priority_data|safe }};
+new Chart(document.getElementById('dailyChart'), {
+  type: 'bar',
+  data: { labels: daily.map(d=>d.date), datasets: [{ label: 'Complaints', data: daily.map(d=>d.count), backgroundColor: 'rgba(79,70,229,.15)', borderColor: '#4f46e5', borderWidth: 2, borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+});
+new Chart(document.getElementById('priorityChart'), {
+  type: 'doughnut',
+  data: { labels: ['High','Medium','Low'], datasets: [{ data: [priority.high, priority.medium, priority.low], backgroundColor: ['#ef4444','#f59e0b','#10b981'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } } } }
+});
+</script>
+{% endblock %}

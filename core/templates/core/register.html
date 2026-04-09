@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register as {{ role }} — Smart CMS</title>
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-left">
+    <div style="text-align:center;color:#fff">
+      <div style="font-size:52px;margin-bottom:16px">{% if role == 'Student' %}🎓{% else %}🛠️{% endif %}</div>
+      <h1 style="font-size:22px;font-weight:800;margin-bottom:8px">Register as {{ role }}</h1>
+      {% if role == 'Staff' %}
+      <div style="background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.4);border-radius:10px;padding:14px 18px;margin-top:20px;text-align:left">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <i class="fas fa-exclamation-triangle" style="color:#fbbf24"></i>
+          <span style="font-size:13px;font-weight:700;color:#fbbf24">Admin Approval Required</span>
+        </div>
+        <p style="font-size:12px;color:rgba(255,255,255,.7);line-height:1.6">Your account will be inactive until an administrator approves your registration.</p>
+      </div>
+      {% else %}
+      <p style="color:rgba(255,255,255,.65);font-size:14px;max-width:260px;margin:12px auto 0;line-height:1.6">Get instant access to raise and track maintenance complaints.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-container fade-in">
+      <a href="{% url 'register_choice' %}" style="color:var(--text-muted);font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:28px">
+        <i class="fas fa-arrow-left"></i> Back
+      </a>
+      <h2>Create {{ role }} Account</h2>
+      <p>Fill in your details to get started</p>
+      {% if messages %}{% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}"><i class="fas fa-info-circle"></i> {{ message }}</div>
+      {% endfor %}{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name <span class="req">*</span></label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="form-error">{{ form.name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address <span class="req">*</span></label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Department / Course</label>
+            {{ form.department }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            {{ form.phone }}
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Password <span class="req">*</span></label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password <span class="req">*</span></label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:8px">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+      </form>
+      <p style="text-align:center;font-size:14px;color:var(--text-muted);margin-top:20px">
+        Already registered? <a href="{% url 'login' %}" style="font-weight:600">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+<script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart CMS{% endblock %} — College Maintenance</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="app-layout">
+  <!-- ─── Sidebar ─────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🔧</div>
+      <div class="brand-text">
+        <h1>Smart CMS</h1>
+        <span>Maintenance Portal</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% if request.user.role == 'admin' %}
+        <div class="nav-section-label">Overview</div>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <div class="nav-section-label">Complaints</div>
+        <a href="{% url 'complaint_list' %}" class="nav-link {% if 'complaint' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="fas fa-clipboard-list"></i> All Complaints
+        </a>
+        <div class="nav-section-label">Administration</div>
+        <a href="{% url 'admin_users' %}" class="nav-link {% if 'admin_users' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="fas fa-users"></i> Manage Users
+          {% with pending=pending_staff_count %}
+            {% if pending %}<span class="nav-badge">{{ pending }}</span>{% endif %}
+          {% endwith %}
+        </a>
+        <a href="{% url 'admin_analytics' %}" class="nav-link {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="fas fa-chart-bar"></i> Analytics
+        </a>
+        <a href="{% url 'export_csv' %}" class="nav-link">
+          <i class="fas fa-download"></i> Export CSV
+        </a>
+
+      {% elif request.user.role == 'student' %}
+        <div class="nav-section-label">My Portal</div>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="{% url 'raise_complaint' %}" class="nav-link {% if 'raise' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="fas fa-plus-circle"></i> Raise Complaint
+        </a>
+        <a href="{% url 'complaint_list' %}" class="nav-link {% if request.resolver_match.url_name == 'complaint_list' %}active{% endif %}">
+          <i class="fas fa-list-check"></i> My Complaints
+        </a>
+
+      {% elif request.user.role == 'staff' %}
+        <div class="nav-section-label">My Tasks</div>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="{% url 'complaint_list' %}" class="nav-link {% if request.resolver_match.url_name == 'complaint_list' %}active{% endif %}">
+          <i class="fas fa-tools"></i> Assigned Tasks
+        </a>
+      {% endif %}
+
+      <div class="nav-section-label">Account</div>
+      <a href="{% url 'notifications' %}" class="nav-link {% if 'notif' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="fas fa-bell"></i> Notifications
+        <span class="nav-badge" id="notif-count-badge" style="display:none">0</span>
+      </a>
+      <a href="{% url 'logout' %}" class="nav-link" data-confirm="Are you sure you want to logout?">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">{{ request.user.name|first|upper }}</div>
+        <div class="user-info">
+          <h4>{{ request.user.name|truncatechars:18 }}</h4>
+          <span>{{ request.user.role }}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main Content ────────────────────── -->
+  <div class="main-content">
+    <!-- Topnav -->
+    <header class="topnav">
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h2 class="topnav-title">{% block topnav_title %}<span>Smart</span> CMS{% endblock %}</h2>
+      <div class="topnav-actions">
+        <a href="{% url 'notifications' %}" class="notif-btn" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot" id="notif-dot"></span>
+        </a>
+        <div class="topnav-profile">
+          <div class="user-avatar" style="width:30px;height:30px;font-size:12px">{{ request.user.name|first|upper }}</div>
+          <span>{{ request.user.name|truncatechars:14 }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      <!-- Django messages -->
+      {% if messages %}
+        <div class="messages-container">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+{% block extra_scripts %}{% endblock %}
+<script>
+  // Pass pending staff count to nav
+  {% if request.user.role == 'admin' %}
+  const pending_staff_count = {{ pending_staff_count|default:0 }};
+  {% endif %}
+</script>
+<script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Smart CMS</title>
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <!-- Left Panel -->
+  <div class="auth-left">
+    <div style="text-align:center;color:#fff">
+      <div style="font-size:52px;margin-bottom:16px">🔧</div>
+      <h1 style="font-size:24px;font-weight:800;margin-bottom:8px">Smart CMS</h1>
+      <p style="color:rgba(255,255,255,.65);font-size:14px;max-width:260px;margin:0 auto 40px">College Maintenance Management Platform with AI Prioritization</p>
+      <div style="display:flex;flex-direction:column;gap:14px;text-align:left">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-brain" style="font-size:16px"></i>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:600">AI Priority Engine</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.55)">Auto-classify complaints</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-shield-alt" style="font-size:16px"></i>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Role-Based Access</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.55)">Secure portals for all users</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:36px;height:36px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="fas fa-chart-bar" style="font-size:16px"></i>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Live Analytics</div>
+            <div style="font-size:12px;color:rgba(255,255,255,.55)">Real-time dashboard insights</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="auth-right">
+    <div class="auth-form-container fade-in">
+      <a href="{% url 'landing' %}" style="color:var(--text-muted);font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:28px">
+        <i class="fas fa-arrow-left"></i> Back to Home
+      </a>
+      <h2>Welcome back</h2>
+      <p>Sign in to your account to continue</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            <i class="fas fa-info-circle"></i> {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div style="position:relative">
+            <i class="fas fa-envelope" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:14px"></i>
+            {{ form.username }}
+          </div>
+          {% if form.username.errors %}
+            <div class="form-error"><i class="fas fa-times-circle"></i>{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div style="position:relative">
+            <i class="fas fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:14px"></i>
+            {{ form.password }}
+          </div>
+          {% if form.password.errors %}
+            <div class="form-error"><i class="fas fa-times-circle"></i>{{ form.password.errors.0 }}</div>
+          {% endif %}
+          {% if form.non_field_errors %}
+            <div class="form-error mt-4"><i class="fas fa-times-circle"></i>{{ form.non_field_errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full btn-lg" style="width:100%;justify-content:center">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <div class="divider" style="margin:28px 0;position:relative;text-align:center">
+        <span style="background:var(--bg);padding:0 12px;color:var(--text-light);font-size:12px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)">OR</span>
+      </div>
+
+      <p style="text-align:center;font-size:14px;color:var(--text-muted)">
+        Don't have an account? <a href="{% url 'register_choice' %}" style="font-weight:600">Register here</a>
+      </p>
+
+      <!-- Demo credentials -->
+      <div style="margin-top:24px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Demo Credentials</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:var(--font-mono)">
+          <div>🔴 <strong>Admin:</strong> admin@college.edu / Admin@1234</div>
+          <div>🔵 <strong>Student:</strong> student1@college.edu / Student@1234</div>
+          <div>🟢 <strong>Staff:</strong> staff1@college.edu / Staff@1234</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-input, .form-select { padding-left: 42px !important; }
+</style>
+<script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

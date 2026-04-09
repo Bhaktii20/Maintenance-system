@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block topnav_title %}Manage <span>Users</span>{% endblock %}
+{% block content %}
+<div class="page-header"><h1>User Management</h1><p>Manage all students and staff accounts</p></div>
+<div class="filter-bar">
+  <form method="get" style="display:contents">
+    <select name="role" class="form-select">
+      <option value="">All Roles</option>
+      <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Students</option>
+      <option value="staff" {% if role_filter == 'staff' %}selected{% endif %}>Staff</option>
+      <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admins</option>
+    </select>
+    <select name="status" class="form-select">
+      <option value="">All Status</option>
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive / Pending</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Filter</button>
+    <a href="{% url 'admin_users' %}" class="btn btn-ghost btn-sm">Clear</a>
+  </form>
+</div>
+<div class="card" style="padding:0">
+  <div class="table-container">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="user-avatar" style="width:34px;height:34px;font-size:13px;background:{% if u.role == 'admin' %}#7c3aed{% elif u.role == 'student' %}#2563eb{% else %}#059669{% endif %}">{{ u.name|first|upper }}</div>
+              <span style="font-weight:600;font-size:13.5px">{{ u.name }}</span>
+            </div>
+          </td>
+          <td style="font-size:13px;color:var(--text-muted)">{{ u.email }}</td>
+          <td><span class="badge" style="background:{% if u.role == 'admin' %}#ede9fe;color:#5b21b6{% elif u.role == 'student' %}#dbeafe;color:#1e40af{% else %}#d1fae5;color:#065f46{% endif %}">{{ u.role|capfirst }}</span></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ u.department|default:"—" }}</td>
+          <td><span class="badge badge-{{ u.status }}">{{ u.status|capfirst }}</span></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ u.created_at|date:"d M Y" }}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              {% if u.role == 'staff' and u.status == 'inactive' %}
+              <a href="{% url 'admin_approve_staff' u.pk %}" class="btn btn-success btn-sm"><i class="fas fa-check"></i> Approve</a>
+              {% endif %}
+              {% if u.role != 'admin' %}
+              <a href="{% url 'admin_toggle_user' u.pk %}" class="btn btn-sm {% if u.status == 'active' %}btn-danger{% else %}btn-ghost{% endif %}" data-confirm="{% if u.status == 'active' %}Deactivate {{ u.name }}?{% else %}Activate {{ u.name }}?{% endif %}">
+                <i class="fas fa-{% if u.status == 'active' %}ban{% else %}check{% endif %}"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><i class="fas fa-users"></i><h3>No users found</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

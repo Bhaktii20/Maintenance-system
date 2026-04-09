@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart CMS — College Maintenance Management</title>
+  <link rel="stylesheet" href="{% static 'core/css/main.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<div class="landing-wrapper">
+  <!-- Navbar -->
+  <nav class="landing-nav">
+    <div class="landing-logo">
+      <div class="landing-logo-icon">🔧</div>
+      <h1>Smart CMS</h1>
+    </div>
+    <div class="landing-nav-links">
+      <a href="{% url 'login' %}" class="btn-hero btn-hero-outline" style="padding:10px 22px;font-size:14px">Login</a>
+      <a href="{% url 'register_choice' %}" class="btn-hero btn-hero-primary" style="padding:10px 22px;font-size:14px">Get Started</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content fade-in">
+      <div class="hero-eyebrow">
+        <i class="fas fa-robot"></i> AI-Powered Prioritization
+      </div>
+      <h1>Smart <span>College Maintenance</span> Management</h1>
+      <p>Digitize, track, and resolve campus maintenance issues with AI-driven priority detection, real-time status tracking, and role-based workflows — all in one powerful platform.</p>
+      <div class="hero-cta">
+        <a href="{% url 'register_choice' %}" class="btn-hero btn-hero-primary">
+          <i class="fas fa-rocket"></i> Get Started Free
+        </a>
+        <a href="{% url 'login' %}" class="btn-hero btn-hero-outline">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <div class="num">{{ stats.total_complaints }}+</div>
+          <div class="lbl">Complaints Tracked</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="num">{{ stats.resolved }}+</div>
+          <div class="lbl">Issues Resolved</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="num">{{ stats.active_staff }}+</div>
+          <div class="lbl">Active Staff</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card fade-in" style="animation-delay:.2s">
+      <div class="hero-card-title">🔴 Live Complaints</div>
+
+      <div class="mini-complaint">
+        <div class="mini-complaint-icon">⚡</div>
+        <div class="mini-complaint-text">
+          <strong>Electrical Fault - Lab 204</strong>
+          <span>Spark in ceiling fan panel</span>
+        </div>
+        <span class="mini-complaint-badge" style="background:#fee2e2;color:#991b1b">HIGH</span>
+      </div>
+
+      <div class="mini-complaint">
+        <div class="mini-complaint-icon">🚿</div>
+        <div class="mini-complaint-text">
+          <strong>Plumbing - Hostel A</strong>
+          <span>Water leak in washroom</span>
+        </div>
+        <span class="mini-complaint-badge" style="background:#fee2e2;color:#991b1b">HIGH</span>
+      </div>
+
+      <div class="mini-complaint">
+        <div class="mini-complaint-icon">💻</div>
+        <div class="mini-complaint-text">
+          <strong>IT Issue - Library</strong>
+          <span>WiFi router not working</span>
+        </div>
+        <span class="mini-complaint-badge" style="background:#fef3c7;color:#92400e">MEDIUM</span>
+      </div>
+
+      <div class="mini-complaint">
+        <div class="mini-complaint-icon">🪑</div>
+        <div class="mini-complaint-text">
+          <strong>Furniture - Classroom 301</strong>
+          <span>Broken chairs need replacement</span>
+        </div>
+        <span class="mini-complaint-badge" style="background:#d1fae5;color:#065f46">LOW</span>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)">
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:8px">AI Priority Engine</div>
+        <div style="background:rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;font-size:12px;color:rgba(255,255,255,.8)">
+          <i class="fas fa-brain" style="color:#a5b4fc;margin-right:6px"></i>
+          Detected "spark" → assigned <strong>HIGH</strong> priority automatically
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Features Section -->
+<section class="features-section">
+  <div style="text-align:center;max-width:600px;margin:0 auto">
+    <div class="hero-eyebrow" style="justify-content:center;margin:0 auto 12px;display:inline-flex;background:var(--primary-glow);color:var(--primary);border-color:var(--primary-light)">
+      Platform Features
+    </div>
+    <h2 style="font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15">Everything you need to manage campus maintenance</h2>
+    <p style="color:var(--text-muted);margin-top:12px;font-size:15px">A complete system built for students, staff, and administrators.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#ede9fe;color:#7c3aed"><i class="fas fa-brain"></i></div>
+      <h3>AI Priority Detection</h3>
+      <p>Automatically classifies complaints as High, Medium, or Low priority using intelligent keyword analysis.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#dbeafe;color:#1d4ed8"><i class="fas fa-shield-alt"></i></div>
+      <h3>Role-Based Access</h3>
+      <p>Separate portals for Admins, Students, and Staff with strict permission controls.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#d1fae5;color:#065f46"><i class="fas fa-chart-line"></i></div>
+      <h3>Analytics Dashboard</h3>
+      <p>Live charts, staff performance metrics, resolution time tracking, and exportable reports.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fef3c7;color:#92400e"><i class="fas fa-clock"></i></div>
+      <h3>Delay Detection</h3>
+      <p>Automatically flags overdue complaints based on priority and complaint type thresholds.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fee2e2;color:#991b1b"><i class="fas fa-bell"></i></div>
+      <h3>Real-Time Notifications</h3>
+      <p>In-app alerts for every status change, assignment, and resolution event.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#ede9fe;color:#6d28d9"><i class="fas fa-star"></i></div>
+      <h3>Feedback & Ratings</h3>
+      <p>Students rate resolved complaints to measure staff performance and service quality.</p>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div style="text-align:center;margin-top:60px">
+    <a href="{% url 'register_choice' %}" class="btn btn-primary btn-lg">
+      <i class="fas fa-rocket"></i> Start Using Smart CMS
+    </a>
+    <p style="color:var(--text-muted);font-size:13px;margin-top:12px">Free to use · No credit card required</p>
+  </div>
+</section>
+
+<footer style="background:var(--text);color:rgba(255,255,255,.5);text-align:center;padding:24px;font-size:13px">
+  © 2024 Smart College Maintenance Management System · Built with Django
+</footer>
+
+<script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block topnav_title %}Student <span>Dashboard</span>{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header" style="margin-bottom:0"><h1>My Dashboard</h1><p>Track all your maintenance requests</p></div>
+  <a href="{% url 'raise_complaint' %}" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Raise Complaint</a>
+</div>
+<div class="stats-grid">
+  <div class="stat-card stat-primary"><div class="stat-icon primary"><i class="fas fa-clipboard-list"></i></div><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Total Raised</div></div>
+  <div class="stat-card stat-warning"><div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">Pending</div></div>
+  <div class="stat-card"><div class="stat-icon info"><i class="fas fa-tools"></i></div><div class="stat-value">{{ stats.in_progress }}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat-card stat-success"><div class="stat-icon success"><i class="fas fa-check-double"></i></div><div class="stat-value">{{ stats.completed }}</div><div class="stat-label">Resolved</div></div>
+</div>
+<div class="card" style="padding:0">
+  <div class="card-header" style="padding:20px 24px 0"><div class="card-title">Recent Complaints</div><a href="{% url 'complaint_list' %}" class="btn btn-ghost btn-sm">View All</a></div>
+  <div class="table-container" style="margin-top:12px">
+    <table>
+      <thead><tr><th>Complaint ID</th><th>Category</th><th>Location</th><th>Priority</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in recent_complaints %}
+        <tr>
+          <td class="td-complaint-id">{{ c.complaint_id }}</td>
+          <td>{{ c.get_complaint_type_display }}</td>
+          <td style="font-size:12px">{{ c.building }}, {{ c.room }}</td>
+          <td><span class="badge badge-{{ c.priority }}">{{ c.priority|upper }}</span></td>
+          <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ c.created_at|date:"d M Y" }}</td>
+          <td><a href="{% url 'complaint_detail' c.pk %}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <i class="fas fa-clipboard"></i>
+            <h3>No complaints yet</h3>
+            <p>You haven't raised any complaints. Click below to get started.</p>
+            <a href="{% url 'raise_complaint' %}" class="btn btn-primary" style="margin-top:16px"><i class="fas fa-plus"></i> Raise Your First Complaint</a>
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

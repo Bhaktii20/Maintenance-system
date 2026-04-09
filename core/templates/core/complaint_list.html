@@ -1,0 +1,92 @@
+{% extends 'core/base.html' %}
+{% block title %}Complaints{% endblock %}
+{% block topnav_title %}{% if request.user.role == 'staff' %}My <span>Tasks</span>{% elif request.user.role == 'admin' %}All <span>Complaints</span>{% else %}My <span>Complaints</span>{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header" style="margin-bottom:0">
+    <h1>{% if request.user.role == 'admin' %}All Complaints{% elif request.user.role == 'staff' %}Assigned Tasks{% else %}My Complaints{% endif %}</h1>
+    <p>{{ complaints.count }} complaint{{ complaints.count|pluralize }} found</p>
+  </div>
+  {% if request.user.role == 'student' %}
+  <a href="{% url 'raise_complaint' %}" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Raise Complaint</a>
+  {% endif %}
+</div>
+<div class="filter-bar">
+  <form method="get" style="display:contents">
+    <input type="text" name="q" value="{{ search }}" class="form-input" placeholder="Search by ID, description, building...">
+    <select name="status" class="form-select">
+      <option value="">All Status</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+      <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+      <option value="delayed" {% if status_filter == 'delayed' %}selected{% endif %}>Delayed</option>
+    </select>
+    <select name="priority" class="form-select">
+      <option value="">All Priority</option>
+      <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+      <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+      <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+    </select>
+    <select name="type" class="form-select">
+      <option value="">All Types</option>
+      <option value="electrical" {% if type_filter == 'electrical' %}selected{% endif %}>Electrical</option>
+      <option value="plumbing" {% if type_filter == 'plumbing' %}selected{% endif %}>Plumbing</option>
+      <option value="furniture" {% if type_filter == 'furniture' %}selected{% endif %}>Furniture</option>
+      <option value="it" {% if type_filter == 'it' %}selected{% endif %}>IT / Network</option>
+      <option value="cleaning" {% if type_filter == 'cleaning' %}selected{% endif %}>Cleaning</option>
+      <option value="civil" {% if type_filter == 'civil' %}selected{% endif %}>Civil</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Filter</button>
+    <a href="{% url 'complaint_list' %}" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i> Clear</a>
+  </form>
+</div>
+<div class="card" style="padding:0">
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Complaint ID</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Location</th>
+          <th>Priority</th>
+          <th>Status</th>
+          {% if request.user.role == 'admin' %}<th>Raised By</th><th>Assigned To</th>{% endif %}
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td class="td-complaint-id">{{ c.complaint_id }}</td>
+          <td>{{ c.get_complaint_type_display }}</td>
+          <td style="max-width:200px;font-size:13px;color:var(--text-muted)">{{ c.description|truncatechars:60 }}</td>
+          <td style="font-size:12px">{{ c.building }}<br><span style="color:var(--text-light)">Fl {{ c.floor }}, {{ c.room }}</span></td>
+          <td><span class="badge badge-{{ c.priority }}">{% if c.priority_overridden %}<i class="fas fa-user-edit" style="margin-right:3px" title="Admin override"></i>{% endif %}{{ c.priority|upper }}</span></td>
+          <td>
+            <span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span>
+            {% if c.is_delayed and c.status != 'completed' %}<br><span style="font-size:10px;color:var(--danger);font-weight:600;margin-top:2px;display:inline-block"><i class="fas fa-clock"></i> Overdue</span>{% endif %}
+          </td>
+          {% if request.user.role == 'admin' %}
+          <td style="font-size:12px">{{ c.user.name|truncatechars:16 }}</td>
+          <td style="font-size:12px">{% with a=c.current_assignment %}{% if a %}{{ a.staff.name|truncatechars:16 }}{% else %}<span style="color:var(--text-light)">Unassigned</span>{% endif %}{% endwith %}</td>
+          {% endif %}
+          <td style="font-size:12px;color:var(--text-muted)">{{ c.created_at|date:"d M Y" }}</td>
+          <td><a href="{% url 'complaint_detail' c.pk %}" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10">
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No complaints found</h3>
+            <p>{% if search or status_filter or priority_filter %}Try adjusting your filters.{% else %}No complaints have been raised yet.{% endif %}</p>
+            {% if request.user.role == 'student' %}<a href="{% url 'raise_complaint' %}" class="btn btn-primary" style="margin-top:16px"><i class="fas fa-plus"></i> Raise a Complaint</a>{% endif %}
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block topnav_title %}Analytics &amp; <span>Reports</span>{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header" style="margin-bottom:0"><h1>Analytics &amp; Reports</h1><p>Deep insights into campus maintenance performance</p></div>
+  <a href="{% url 'export_csv' %}" class="btn btn-primary btn-sm"><i class="fas fa-download"></i> Export CSV</a>
+</div>
+<div class="stats-grid">
+  <div class="stat-card stat-primary"><div class="stat-icon primary"><i class="fas fa-clipboard-list"></i></div><div class="stat-value">{{ total_complaints }}</div><div class="stat-label">Total Complaints</div></div>
+  <div class="stat-card stat-success"><div class="stat-icon success"><i class="fas fa-percent"></i></div><div class="stat-value">{{ completion_rate }}%</div><div class="stat-label">Resolution Rate</div></div>
+  <div class="stat-card"><div class="stat-icon info"><i class="fas fa-clock"></i></div><div class="stat-value">{{ avg_resolution }}h</div><div class="stat-label">Avg Resolution Time</div></div>
+  <div class="stat-card stat-danger"><div class="stat-icon danger"><i class="fas fa-fire"></i></div><div class="stat-value">{{ high_count }}</div><div class="stat-label">High Priority Total</div></div>
+</div>
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Monthly Complaint Trend</div><div class="card-subtitle">Last 6 months</div></div>
+    <div class="chart-wrapper"><canvas id="monthlyChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">By Complaint Type</div></div>
+    <div class="chart-wrapper"><canvas id="typeChart"></canvas></div>
+  </div>
+</div>
+<div class="card" style="padding:0">
+  <div class="card-header" style="padding:20px 24px 0"><div class="card-title">Staff Efficiency Ranking</div></div>
+  <div class="table-container" style="margin-top:12px">
+    <table>
+      <thead><tr><th>#</th><th>Staff Member</th><th>Department</th><th>Total Assigned</th><th>Completed</th><th>Pending</th><th>Efficiency</th></tr></thead>
+      <tbody>
+        {% for s in staff_efficiency %}
+        <tr>
+          <td style="font-weight:700;color:{% if forloop.counter == 1 %}#f59e0b{% elif forloop.counter == 2 %}#9ca3af{% elif forloop.counter == 3 %}#92400e{% else %}var(--text-muted){% endif %}">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}</td>
+          <td><div style="display:flex;align-items:center;gap:10px"><div class="user-avatar" style="width:30px;height:30px;font-size:12px;background:var(--primary)">{{ s.staff.name|first|upper }}</div>{{ s.staff.name }}</div></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ s.staff.department|default:"General" }}</td>
+          <td style="font-weight:600">{{ s.total }}</td>
+          <td style="color:var(--success);font-weight:600">{{ s.completed }}</td>
+          <td style="color:var(--warning);font-weight:600">{{ s.pending }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:{{ s.completion_rate }}%;background:{% if s.completion_rate >= 80 %}var(--success){% elif s.completion_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}"></div></div>
+              <span style="font-size:13px;font-weight:700;min-width:40px">{{ s.completion_rate }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state" style="padding:40px"><i class="fas fa-users"></i><h3>No staff data yet</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const monthly = {{ monthly_data|safe }};
+const typeFreq = {{ type_freq|safe }};
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: { labels: monthly.map(d=>d.month), datasets: [{ label: 'Complaints', data: monthly.map(d=>d.count), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,.08)', fill: true, tension: 0.4, pointBackgroundColor: '#4f46e5', pointRadius: 5 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+});
+new Chart(document.getElementById('typeChart'), {
+  type: 'bar',
+  data: { labels: typeFreq.map(d=>d.complaint_type), datasets: [{ label: 'Count', data: typeFreq.map(d=>d.count), backgroundColor: ['#4f46e5','#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6'], borderRadius: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+});
+</script>
+{% endblock %}

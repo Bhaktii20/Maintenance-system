@@ -1,0 +1,158 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ complaint.complaint_id }}{% endblock %}
+{% block topnav_title %}Complaint <span>Detail</span>{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <a href="{% url 'complaint_list' %}" style="color:var(--text-muted);font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:10px"><i class="fas fa-arrow-left"></i> Back to list</a>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="font-size:22px;font-weight:800;font-family:var(--font-mono)">{{ complaint.complaint_id }}</h1>
+      <span class="badge badge-{{ complaint.priority }}" style="font-size:12px">{% if complaint.priority_overridden %}<i class="fas fa-user-edit" title="Admin override" style="margin-right:3px"></i>{% endif %}{{ complaint.priority|upper }} PRIORITY</span>
+      <span class="badge badge-{{ complaint.status }}" style="font-size:12px">{{ complaint.get_status_display }}</span>
+      {% if complaint.is_delayed and complaint.status != 'completed' %}<span class="badge" style="background:#fee2e2;color:#991b1b;font-size:12px"><i class="fas fa-clock"></i> OVERDUE</span>{% endif %}
+    </div>
+  </div>
+  {% if request.user.role == 'admin' %}
+  <div class="d-flex gap-8">
+    <a href="{% url 'admin_assign_complaint' complaint.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Assign Staff</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="detail-grid">
+  <!-- Left: Main details -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Complaint Info Card -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px">Complaint Information</div>
+      <div class="info-row"><div class="info-label">Type</div><div class="info-value">{{ complaint.get_complaint_type_display }}</div></div>
+      <div class="info-row"><div class="info-label">Description</div><div class="info-value" style="line-height:1.7">{{ complaint.description }}</div></div>
+      <div class="info-row"><div class="info-label">Location</div><div class="info-value"><strong>{{ complaint.building }}</strong> &mdash; Floor {{ complaint.floor }}, {{ complaint.room }}</div></div>
+      <div class="info-row"><div class="info-label">Raised By</div><div class="info-value">{{ complaint.user.name }} <span style="color:var(--text-light)">({{ complaint.user.email }})</span></div></div>
+      <div class="info-row"><div class="info-label">Submitted</div><div class="info-value font-mono" style="font-size:13px">{{ complaint.created_at|date:"d M Y, H:i" }}</div></div>
+      {% if complaint.resolved_at %}<div class="info-row"><div class="info-label">Resolved</div><div class="info-value font-mono" style="font-size:13px;color:var(--success)">{{ complaint.resolved_at|date:"d M Y, H:i" }}</div></div>{% endif %}
+      {% if assignment %}<div class="info-row"><div class="info-label">Assigned To</div><div class="info-value"><strong>{{ assignment.staff.name }}</strong> <span style="color:var(--text-light)">&mdash; {{ assignment.staff.department|default:"General" }}</span></div></div>{% endif %}
+      {% if complaint.image %}<div class="info-row"><div class="info-label">Attachment</div><div class="info-value"><img src="{{ complaint.image.url }}" style="max-height:200px;border-radius:10px;cursor:pointer" onclick="window.open(this.src)"></div></div>{% endif %}
+    </div>
+
+    <!-- Staff Update Form -->
+    {% if staff_form %}
+    <div class="card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#bbf7d0">
+      <div class="card-title" style="margin-bottom:16px;color:#065f46"><i class="fas fa-tools" style="margin-right:8px"></i>Update Task Status</div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">New Status</label>{{ staff_form.status }}</div>
+          <div class="form-group"><label class="form-label">Remarks</label>{{ staff_form.remarks }}</div>
+        </div>
+        <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Update</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Admin Priority/Status Update -->
+    {% if request.user.role == 'admin' %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:16px"><i class="fas fa-sliders-h" style="margin-right:8px;color:var(--primary)"></i>Admin Override</div>
+      <form method="post" action="{% url 'admin_update_complaint' complaint.pk %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Priority Override</label>
+            <select name="priority" class="form-select">
+              <option value="high" {% if complaint.priority == 'high' %}selected{% endif %}>High</option>
+              <option value="medium" {% if complaint.priority == 'medium' %}selected{% endif %}>Medium</option>
+              <option value="low" {% if complaint.priority == 'low' %}selected{% endif %}>Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="pending" {% if complaint.status == 'pending' %}selected{% endif %}>Pending</option>
+              <option value="in_progress" {% if complaint.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+              <option value="completed" {% if complaint.status == 'completed' %}selected{% endif %}>Completed</option>
+              <option value="delayed" {% if complaint.status == 'delayed' %}selected{% endif %}>Delayed</option>
+              <option value="rejected" {% if complaint.status == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Feedback Form -->
+    {% if feedback_form and not existing_feedback %}
+    <div class="card" style="background:linear-gradient(135deg,#fefce8,#fef3c7);border-color:#fde68a">
+      <div class="card-title" style="margin-bottom:16px;color:#92400e"><i class="fas fa-star" style="margin-right:8px"></i>Rate This Service</div>
+      <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px">Your Rating</div>
+          <div class="star-rating">
+            <i class="fas fa-star" data-val="1"></i>
+            <i class="fas fa-star" data-val="2"></i>
+            <i class="fas fa-star" data-val="3"></i>
+            <i class="fas fa-star" data-val="4"></i>
+            <i class="fas fa-star" data-val="5"></i>
+          </div>
+          {{ feedback_form.rating }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment (optional)</label>
+          {{ feedback_form.comment }}
+        </div>
+        <button type="submit" class="btn btn-warning"><i class="fas fa-star"></i> Submit Feedback</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if existing_feedback %}
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Your Feedback</div>
+      <div style="display:flex;gap:4px;margin-bottom:8px">
+        {% for i in "12345" %}<i class="fas fa-star" style="color:{% if forloop.counter <= existing_feedback.rating %}#f59e0b{% else %}#d1d5db{% endif %};font-size:20px"></i>{% endfor %}
+      </div>
+      {% if existing_feedback.comment %}<p style="color:var(--text-muted);font-size:14px;font-style:italic">"{{ existing_feedback.comment }}"</p>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right: Timeline -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:20px">Activity Timeline</div>
+      <ul class="timeline">
+        {% for log in logs %}
+        <li class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-{% if log.action == 'created' %}plus{% elif log.action == 'assigned' %}user-plus{% elif log.action == 'status_updated' %}edit{% elif log.action == 'completed' %}check{% elif log.action == 'priority_changed' %}fire{% else %}bell{% endif %}"></i></div>
+          <div class="timeline-body">
+            <div class="timeline-title">{{ log.get_action_display }}</div>
+            <div class="timeline-desc">{{ log.description }}</div>
+            <div class="timeline-time">{{ log.timestamp|date:"d M Y, H:i" }}</div>
+          </div>
+        </li>
+        {% empty %}
+        <li style="color:var(--text-muted);font-size:13px">No activity logged yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if assignment %}
+    <div class="card" style="background:var(--surface-2)">
+      <div class="card-title" style="margin-bottom:12px">Assigned Staff</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="user-avatar" style="width:44px;height:44px;font-size:18px;background:var(--success)">{{ assignment.staff.name|first|upper }}</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">{{ assignment.staff.name }}</div>
+          <div style="font-size:12px;color:var(--text-muted)">{{ assignment.staff.department|default:"Maintenance" }}</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:2px">{{ assignment.staff.phone|default:"No phone" }}</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-muted);font-family:var(--font-mono)">Assigned: {{ assignment.assigned_at|date:"d M Y, H:i" }}</div>
+      {% if assignment.notes %}<div style="margin-top:8px;padding:10px;background:var(--surface);border-radius:8px;font-size:13px;color:var(--text-muted);font-style:italic">"{{ assignment.notes }}"</div>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

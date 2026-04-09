@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block topnav_title %}<span>Notifications</span>{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Notifications</h1><p>{{ notifications.count }} notification{{ notifications.count|pluralize }}</p></div>
+<div class="card" style="padding:0">
+  {% for n in notifications %}
+  <div class="notif-item {% if not n.is_read %}unread{% endif %}">
+    <div class="notif-icon" style="background:{% if n.notification_type == 'success' %}var(--success-light){% elif n.notification_type == 'danger' %}var(--danger-light){% elif n.notification_type == 'warning' %}var(--warning-light){% else %}var(--info-light){% endif %};color:{% if n.notification_type == 'success' %}var(--success){% elif n.notification_type == 'danger' %}var(--danger){% elif n.notification_type == 'warning' %}var(--warning){% else %}var(--info){% endif %}">
+      <i class="fas fa-{% if n.notification_type == 'success' %}check-circle{% elif n.notification_type == 'danger' %}exclamation-circle{% elif n.notification_type == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+    </div>
+    <div class="notif-body">
+      <div class="notif-title">{{ n.title }}</div>
+      <div class="notif-message">{{ n.message }}</div>
+      <div class="notif-time">{{ n.created_at|date:"d M Y, H:i" }}</div>
+    </div>
+    {% if n.complaint %}
+    <a href="{% url 'complaint_detail' n.complaint.pk %}" class="btn btn-ghost btn-sm" style="flex-shrink:0"><i class="fas fa-eye"></i></a>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="empty-state" style="padding:64px">
+    <i class="fas fa-bell-slash"></i>
+    <h3>No notifications</h3>
+    <p>You're all caught up! Notifications will appear here.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block topnav_title %}Staff <span>Dashboard</span>{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Task Board</h1><p>Manage and resolve your assigned maintenance tasks</p></div>
+<div class="stats-grid">
+  <div class="stat-card stat-primary"><div class="stat-icon primary"><i class="fas fa-tasks"></i></div><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Total Assigned</div></div>
+  <div class="stat-card stat-warning"><div class="stat-icon warning"><i class="fas fa-clock"></i></div><div class="stat-value">{{ stats.pending }}</div><div class="stat-label">Pending</div></div>
+  <div class="stat-card"><div class="stat-icon info"><i class="fas fa-spinner"></i></div><div class="stat-value">{{ stats.in_progress }}</div><div class="stat-label">In Progress</div></div>
+  <div class="stat-card stat-success"><div class="stat-icon success"><i class="fas fa-check-circle"></i></div><div class="stat-value">{{ stats.completed }}</div><div class="stat-label">Completed</div></div>
+</div>
+{% if high_priority_tasks %}
+<div class="alert alert-danger"><i class="fas fa-fire"></i> <strong>{{ high_priority_tasks.count }} HIGH priority task{{ high_priority_tasks.count|pluralize }} require immediate attention!</strong></div>
+{% endif %}
+<div class="card" style="padding:0;margin-bottom:20px">
+  <div class="card-header" style="padding:20px 24px 0"><div class="card-title">Active Tasks</div><span style="font-size:13px;color:var(--text-muted)">{{ assigned_complaints.count }} task{{ assigned_complaints.count|pluralize }}</span></div>
+  <div class="table-container" style="margin-top:12px">
+    <table>
+      <thead><tr><th>ID</th><th>Type</th><th>Location</th><th>Priority</th><th>Status</th><th>Assigned</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in assigned_complaints %}
+        <tr>
+          <td class="td-complaint-id">{{ c.complaint_id }}</td>
+          <td>{{ c.get_complaint_type_display }}</td>
+          <td style="font-size:12px">{{ c.building }}, Fl {{ c.floor }}, {{ c.room }}</td>
+          <td><span class="badge badge-{{ c.priority }}">{{ c.priority|upper }}</span></td>
+          <td><span class="badge badge-{{ c.status }}">{{ c.get_status_display }}</span></td>
+          <td style="font-size:12px;color:var(--text-muted)">{{ c.created_at|date:"d M" }}</td>
+          <td><a href="{% url 'complaint_detail' c.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-tools"></i> Update</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">
+          <div class="empty-state" style="padding:48px"><i class="fas fa-check-circle" style="color:var(--success)"></i><h3>All caught up!</h3><p>No active tasks assigned to you right now.</p></div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><div class="card-title">My Performance</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center">
+    <div><div style="font-size:32px;font-weight:800;color:var(--primary)">{{ performance.total }}</div><div style="font-size:13px;color:var(--text-muted)">Total Assigned</div></div>
+    <div><div style="font-size:32px;font-weight:800;color:var(--success)">{{ performance.completed }}</div><div style="font-size:13px;color:var(--text-muted)">Completed</div></div>
+    <div><div style="font-size:32px;font-weight:800;color:{% if performance.completion_rate >= 80 %}var(--success){% elif performance.completion_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}">{{ performance.completion_rate }}%</div><div style="font-size:13px;color:var(--text-muted)">Completion Rate</div></div>
+  </div>
+  <div class="progress-bar" style="margin-top:20px;height:8px">
+    <div class="progress-fill" style="width:{{ performance.completion_rate }}%;background:{% if performance.completion_rate >= 80 %}var(--success){% elif performance.completion_rate >= 50 %}var(--warning){% else %}var(--danger){% endif %}"></div>
+  </div>
+</div>
+{% endblock %}

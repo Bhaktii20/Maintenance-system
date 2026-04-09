@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+{% block title %}Raise Complaint{% endblock %}
+{% block topnav_title %}Raise <span>Complaint</span>{% endblock %}
+{% block content %}
+<div class="page-header-row">
+  <div class="page-header" style="margin-bottom:0"><h1>Raise a Complaint</h1><p>Describe the issue and our AI will assign priority automatically</p></div>
+  <a href="{% url 'complaint_list' %}" class="btn btn-ghost btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div style="display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start">
+  <div class="form-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Issue Category <span class="req">*</span></label>
+        {{ form.complaint_type }}
+        {% if form.complaint_type.errors %}<div class="form-error">{{ form.complaint_type.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Describe the Problem <span class="req">*</span></label>
+        {{ form.description }}
+        {% if form.description.errors %}<div class="form-error">{{ form.description.errors.0 }}</div>{% endif %}
+        <!-- AI Preview Box -->
+        <div class="ai-preview" id="ai-preview-box">
+          <div class="ai-icon"><i class="fas fa-brain"></i></div>
+          <div class="ai-text">
+            <strong>AI Priority: <span id="ai-priority-label">—</span></strong>
+            <p id="ai-reason-text"></p>
+            <p id="ai-confidence" style="color:var(--primary);font-weight:600;margin-top:2px"></p>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label class="form-label">Building <span class="req">*</span></label>
+          {{ form.building }}
+          {% if form.building.errors %}<div class="form-error">{{ form.building.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Floor <span class="req">*</span></label>
+          {{ form.floor }}
+          {% if form.floor.errors %}<div class="form-error">{{ form.floor.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Room / Area <span class="req">*</span></label>
+          {{ form.room }}
+          {% if form.room.errors %}<div class="form-error">{{ form.room.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Attach Photo <span style="color:var(--text-light);font-weight:400">(optional)</span></label>
+        {{ form.image }}
+        <img id="image-preview" src="" style="display:none;margin-top:10px;max-height:160px;border-radius:8px;object-fit:cover">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center">
+        <i class="fas fa-paper-plane"></i> Submit Complaint
+      </button>
+    </form>
+  </div>
+  <!-- Sidebar Info -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="background:linear-gradient(135deg,#ede9fe,#e0e7ff);border-color:#c4b5fd">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:36px;height:36px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px"><i class="fas fa-brain"></i></div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--primary-dark)">AI Priority Engine</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--primary-dark);line-height:1.6">As you type your description, our AI automatically detects keywords and assigns a priority level.</p>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-high">HIGH</span> fire, spark, leak, flood, hazard</div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-medium">MEDIUM</span> not working, broken, damaged</div>
+        <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-low">LOW</span> general / routine maintenance</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Tips for a Good Report</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted)">
+        <div style="display:flex;gap:8px"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px"></i> Be specific about the location</div>
+        <div style="display:flex;gap:8px"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px"></i> Mention urgency if it's a safety risk</div>
+        <div style="display:flex;gap:8px"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px"></i> Attach a photo when possible</div>
+        <div style="display:flex;gap:8px"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px"></i> Avoid duplicate submissions</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
